@@ -38,6 +38,15 @@
         android:layout_weight="1"
         android:orientation="horizontal">
 
+        <!-- Painel de ferramentas -->
+        <LinearLayout
+            android:id="@+id/toolPanel"
+            android:layout_width="64dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:background="#1C1C1E"
+            android:padding="4dp" />
+
         <!-- Canvas -->
         <com.procreate.android.DrawingView
             android:id="@+id/canvas"

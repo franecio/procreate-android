@@ -28,12 +28,18 @@ class DrawingView(context: Context, attrs: AttributeSet? = null) : View(context,
     private var undoStack = mutableListOf<Stroke>()
     private var redoStack = mutableListOf<Stroke>()
 
+    var tool: Tool = Tool.BRUSH
     var brushColor: Int = Color.BLACK
         set(value) { field = value; drawPaint.color = value }
     var brushSize: Float = 12f
         set(value) { field = value; drawPaint.strokeWidth = value }
     var brushAlpha: Int = 255
         set(value) { field = value; drawPaint.alpha = value }
+
+    private var startX = 0f
+    private var startY = 0f
+    private var lastX = 0f
+    private var lastY = 0f
 
     init {
         layers.add(mutableListOf())
@@ -47,8 +53,17 @@ class DrawingView(context: Context, attrs: AttributeSet? = null) : View(context,
                 canvas.drawPath(stroke.path, stroke.paint)
             }
         }
-        if (currentStroke != null) {
+        if (tool == Tool.BRUSH || tool == Tool.ERASER) {
             canvas.drawPath(currentPath, drawPaint)
+        } else if (tool == Tool.LINE) {
+            canvas.drawLine(startX, startY, lastX, lastY, drawPaint)
+        } else if (tool == Tool.RECT) {
+            canvas.drawRect(startX, startY, lastX, lastY, drawPaint)
+        } else if (tool == Tool.CIRCLE) {
+            val cx = (startX + lastX) / 2f
+            val cy = (startY + lastY) / 2f
+            val r = Math.hypot((lastX - startX).toDouble(), (lastY - startY).toDouble()).toFloat() / 2f
+            canvas.drawCircle(cx, cy, r, drawPaint)
         }
     }
 
@@ -57,25 +72,68 @@ class DrawingView(context: Context, attrs: AttributeSet? = null) : View(context,
         val y = event.y
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
+                startX = x; startY = y; lastX = x; lastY = y
                 currentPath = Path()
-                currentPath.moveTo(x, y)
-                drawPaint.color = brushColor
+                drawPaint.color = if (tool == Tool.ERASER) Color.WHITE else brushColor
                 drawPaint.strokeWidth = brushSize
-                drawPaint.alpha = brushAlpha
-                currentStroke = Stroke(Path(currentPath), Paint(drawPaint))
+                drawPaint.alpha = if (tool == Tool.ERASER) 255 else brushAlpha
+                when (tool) {
+                    Tool.BRUSH, Tool.ERASER -> currentPath.moveTo(x, y)
+                    else -> {}
+                }
                 invalidate()
             }
             MotionEvent.ACTION_MOVE -> {
-                currentPath.lineTo(x, y)
+                lastX = x; lastY = y
+                when (tool) {
+                    Tool.BRUSH, Tool.ERASER -> {
+                        currentPath.lineTo(x, y)
+                    }
+                    Tool.LINE, Tool.RECT, Tool.CIRCLE -> {
+                        // preview handled in onDraw via startX/startY/x/y
+                    }
+                    else -> {}
+                }
                 invalidate()
             }
             MotionEvent.ACTION_UP -> {
-                currentPath.lineTo(x, y)
-                val stroke = Stroke(Path(currentPath), Paint(drawPaint))
-                layers[currentLayer].add(stroke)
-                undoStack.add(stroke)
-                redoStack.clear()
-                currentStroke = null
+                when (tool) {
+                    Tool.BRUSH, Tool.ERASER -> {
+                        currentPath.lineTo(x, y)
+                        val stroke = Stroke(Path(currentPath), Paint(drawPaint))
+                        layers[currentLayer].add(stroke)
+                        undoStack.add(stroke)
+                        redoStack.clear()
+                    }
+                    Tool.LINE -> {
+                        val p = Path().apply { moveTo(startX, startY); lineTo(x, y) }
+                        val stroke = Stroke(p, Paint(drawPaint))
+                        layers[currentLayer].add(stroke)
+                        undoStack.add(stroke)
+                        redoStack.clear()
+                    }
+                    Tool.RECT -> {
+                        val p = Path().apply { addRect(startX, startY, x, y, Path.Direction.CW) }
+                        val stroke = Stroke(p, Paint(drawPaint))
+                        layers[currentLayer].add(stroke)
+                        undoStack.add(stroke)
+                        redoStack.clear()
+                    }
+                    Tool.CIRCLE -> {
+                        val cx = (startX + x) / 2f
+                        val cy = (startY + y) / 2f
+                        val r = Math.hypot((x - startX).toDouble(), (y - startY).toDouble()).toFloat() / 2f
+                        val p = Path().apply { addCircle(cx, cy, r, Path.Direction.CW) }
+                        val stroke = Stroke(p, Paint(drawPaint))
+                        layers[currentLayer].add(stroke)
+                        undoStack.add(stroke)
+                        redoStack.clear()
+                    }
+                    Tool.FILL -> {
+                        // flood fill not implemented; paint rect as placeholder
+                    }
+                }
+                currentPath = Path()
                 invalidate()
             }
         }

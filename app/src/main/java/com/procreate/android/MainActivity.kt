@@ -19,6 +19,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var colorPalette: LinearLayout
     private lateinit var sizeSeekBar: SeekBar
     private lateinit var alphaSeekBar: SeekBar
+    private lateinit var toolPanel: LinearLayout
 
     private val colors = listOf(
         Color.BLACK, Color.WHITE, Color.RED, Color.parseColor("#FF0066"),
@@ -36,7 +37,9 @@ class MainActivity : AppCompatActivity() {
         colorPalette = findViewById(R.id.colorPalette)
         sizeSeekBar = findViewById(R.id.sizeSeekBar)
         alphaSeekBar = findViewById(R.id.alphaSeekBar)
+        toolPanel = findViewById(R.id.toolPanel)
 
+        buildToolPanel()
         buildPalette()
 
         sizeSeekBar.max = 100
@@ -85,6 +88,34 @@ class MainActivity : AppCompatActivity() {
                 highlightSelected(c)
             }
             colorPalette.addView(v)
+        }
+    }
+
+    private fun buildToolPanel() {
+        val tools = listOf(
+            ToolItem(Tool.BRUSH, "🖌", "Pincel"),
+            ToolItem(Tool.ERASER, "🧹", "Borracha"),
+            ToolItem(Tool.LINE, "╱", "Linha"),
+            ToolItem(Tool.RECT, "▭", "Retângulo"),
+            ToolItem(Tool.CIRCLE, "○", "Círculo")
+        )
+        tools.forEach { item ->
+            val btn = Button(this)
+            btn.text = item.glyph
+            btn.textSize = 18f
+            btn.setPadding(4, 8, 4, 8)
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            lp.setMargins(2, 4, 2, 4)
+            btn.layoutParams = lp
+            btn.setOnClickListener {
+                canvas.tool = item.tool
+                if (item.tool == Tool.ERASER) canvas.brushColor = Color.WHITE
+                Toast.makeText(this, item.label, Toast.LENGTH_SHORT).show()
+            }
+            toolPanel.addView(btn)
         }
     }
 
