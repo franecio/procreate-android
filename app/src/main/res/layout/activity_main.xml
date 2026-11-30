@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#1C1C1E">
+
+    <!-- Toolbar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#2C2C2E"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Procreate Android"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+
+        <Button android:id="@+id/btnUndo" android:layout_width="wrap_content" android:layout_height="36dp" android:text="Desfazer" android:textSize="10sp" />
+        <Button android:id="@+id/btnRedo" android:layout_width="wrap_content" android:layout_height="36dp" android:text="Refazer" android:textSize="10sp" android:layout_marginStart="4dp" />
+        <Button android:id="@+id/btnClear" android:layout_width="wrap_content" android:layout_height="36dp" android:text="Limpar" android:textSize="10sp" android:layout_marginStart="4dp" />
+        <Button android:id="@+id/btnAddLayer" android:layout_width="wrap_content" android:layout_height="36dp" android:text="+Camada" android:textSize="10sp" android:layout_marginStart="4dp" />
+        <Button android:id="@+id/btnExport" android:layout_width="wrap_content" android:layout_height="36dp" android:text="Exportar" android:textSize="10sp" android:layout_marginStart="4dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- Canvas -->
+        <com.procreate.android.DrawingView
+            android:id="@+id/canvas"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#FFFFFF" />
+
+        <!-- Painel lateral -->
+        <LinearLayout
+            android:layout_width="120dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:background="#2C2C2E"
+            android:padding="8dp">
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cor" android:textColor="#AAAAAA" android:textSize="11sp" />
+            <LinearLayout
+                android:id="@+id/colorPalette"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="4dp" />
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tamanho" android:textColor="#AAAAAA" android:textSize="11sp" android:layout_marginTop="12dp" />
+            <SeekBar android:id="@+id/sizeSeekBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="12" />
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Opacidade" android:textColor="#AAAAAA" android:textSize="11sp" android:layout_marginTop="8dp" />
+            <SeekBar android:id="@+id/alphaSeekBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="255" android:progress="255" />
+
+            <Button android:id="@+id/btnEraser" android:layout_width="match_parent" android:layout_height="36dp" android:text="Borracha" android:textSize="10sp" android:layout_marginTop="12dp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
